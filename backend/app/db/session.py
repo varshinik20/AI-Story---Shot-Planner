@@ -1,4 +1,6 @@
+import uuid
 from collections.abc import AsyncGenerator
+from typing import Any
 
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
@@ -13,6 +15,15 @@ from app.config import get_settings
 def create_db_engine(database_url: str) -> AsyncEngine:
     """Create a configured async SQLAlchemy engine for PostgreSQL."""
     settings = get_settings()
+    connect_args: dict[str, Any] = {}
+    if settings.DB_USE_PGBOUNCER:
+        # Transaction-mode poolers (PgBouncer / Neon / Supabase pooled endpoints) multiplex server
+        # connections, so asyncpg prepared statements must not be cached or reuse fixed names.
+        connect_args = {
+            "statement_cache_size": 0,
+            "prepared_statement_cache_size": 0,
+            "prepared_statement_name_func": lambda: f"__asyncpg_{uuid.uuid4()}__",
+        }
     return create_async_engine(
         database_url,
         echo=settings.DB_ECHO,
@@ -21,6 +32,7 @@ def create_db_engine(database_url: str) -> AsyncEngine:
         pool_timeout=settings.DB_POOL_TIMEOUT,
         pool_recycle=settings.DB_POOL_RECYCLE,
         pool_pre_ping=True,
+        connect_args=connect_args,
     )
 
 

@@ -1,22 +1,6 @@
-fastapi==0.115.6
-uvicorn[standard]==0.32.1
-sqlalchemy[asyncio]==2.0.36
-asyncpg==0.30.0
-alembic==1.14.0
-pydantic==2.10.3
-pydantic-settings==2.6.1
-python-dotenv==1.0.1
+# Runtime dependencies live in the repo-root requirements.txt (also used by Vercel).
+-r ../requirements.txt
+
+# Test-only
 pytest==8.3.4
 pytest-asyncio==0.24.0
-httpx==0.28.1
-openai==1.59.3
-networkx==3.4.2
-reportlab==4.2.5
-pypdf==5.1.0
-python-multipart==0.0.19
-python-docx==1.1.2
-pymongo==4.18.3
-dnspython==2.9.2
-certifi==2026.11.20
-argon2-cffi==25.1.0
-PyJWT==2.15.1

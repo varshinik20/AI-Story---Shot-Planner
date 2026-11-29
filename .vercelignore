@@ -1,0 +1,13 @@
+# Never upload local secrets, virtualenvs or build caches to Vercel
+.env
+.env.*
+!.env.example
+**/.env
+**/.venv
+**/__pycache__
+**/.pytest_cache
+frontend/node_modules
+frontend/dist
+*.tsbuildinfo
+*.log
+.DS_Store

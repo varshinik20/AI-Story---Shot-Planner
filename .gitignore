@@ -22,3 +22,9 @@ frontend/dist/
 *.log
 .DS_Store
 Thumbs.db
+.vercel
+
+# Any environment file except the template
+.env.*
+!.env.example
+!.env.*.example

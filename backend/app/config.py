@@ -35,6 +35,13 @@ class Settings(BaseSettings):
     DB_MAX_OVERFLOW: int = 10
     DB_POOL_TIMEOUT: int = 30
     DB_POOL_RECYCLE: int = 1800
+    DB_USE_PGBOUNCER: bool = Field(
+        default=False,
+        description=(
+            "Set true when DATABASE_URL points at a transaction-mode pooler (PgBouncer, Neon/Supabase "
+            "pooled endpoint) — required for serverless deployments such as Vercel."
+        ),
+    )
     DB_ECHO: bool = Field(
         default=False,
         description="Log every SQL statement. Independent of DEBUG; keep off except when debugging queries.",
