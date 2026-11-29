@@ -3,7 +3,37 @@ from typing import Any, Literal
 from urllib.parse import unquote, urlsplit
 
 from pydantic import Field, field_validator, model_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic.fields import FieldInfo
+from pydantic_settings import (
+    BaseSettings,
+    DotEnvSettingsSource,
+    EnvSettingsSource,
+    PydanticBaseSettingsSource,
+    SettingsConfigDict,
+)
+
+
+class _LenientComplexDecodeMixin:
+    """Accept non-JSON values for list/dict settings and let field validators parse them.
+
+    pydantic-settings JSON-decodes complex fields (e.g. ``list[str]``) before validators run, so a
+    comma-separated value such as ``CORS_ORIGINS=https://a.com,https://b.com`` — the natural format in
+    hosting dashboards like Vercel — would crash startup. On JSON failure we pass the raw string through.
+    """
+
+    def decode_complex_value(self, field_name: str, field: FieldInfo, value: Any) -> Any:
+        try:
+            return super().decode_complex_value(field_name, field, value)  # type: ignore[misc]
+        except ValueError:
+            return value
+
+
+class _LenientEnvSettingsSource(_LenientComplexDecodeMixin, EnvSettingsSource):
+    pass
+
+
+class _LenientDotEnvSettingsSource(_LenientComplexDecodeMixin, DotEnvSettingsSource):
+    pass
 
 
 class Settings(BaseSettings):
@@ -15,6 +45,23 @@ class Settings(BaseSettings):
         case_sensitive=True,
         extra="ignore",
     )
+
+    @classmethod
+    def settings_customise_sources(
+        cls,
+        settings_cls: type[BaseSettings],
+        init_settings: PydanticBaseSettingsSource,
+        env_settings: PydanticBaseSettingsSource,
+        dotenv_settings: PydanticBaseSettingsSource,
+        file_secret_settings: PydanticBaseSettingsSource,
+    ) -> tuple[PydanticBaseSettingsSource, ...]:
+        # Same precedence as the default (init > env > .env > secrets), with lenient list decoding.
+        return (
+            init_settings,
+            _LenientEnvSettingsSource(settings_cls),
+            _LenientDotEnvSettingsSource(settings_cls),
+            file_secret_settings,
+        )
 
     APP_NAME: str = "CINEMIND"
     APP_ENV: str = "development"
